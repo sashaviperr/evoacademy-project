@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="ru"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ИТ-Школа «ЭвоАкадемия» | Obsidian Geometric</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface": "#131313",
+                "on-surface-variant": "#b9cacb",
+                "secondary-fixed": "#5bffa1",
+                "on-tertiary-container": "#715d00",
+                "surface-container-lowest": "#0e0e0e",
+                "tertiary-container": "#fed639",
+                "surface-container-highest": "#353534",
+                "surface-tint": "#00dbe9",
+                "on-background": "#e5e2e1",
+                "primary": "#dbfcff",
+                "on-primary-fixed": "#002022",
+                "tertiary": "#fff5de",
+                "surface-bright": "#3a3939",
+                "on-tertiary": "#3b2f00",
+                "on-error-container": "#ffdad6",
+                "error-container": "#93000a",
+                "on-surface": "#e5e2e1",
+                "inverse-primary": "#006970",
+                "error": "#ffb4ab",
+                "inverse-surface": "#e5e2e1",
+                "secondary-container": "#27ff97",
+                "on-primary-container": "#006970",
+                "surface-container-high": "#2a2a2a",
+                "on-primary": "#00363a",
+                "on-error": "#690005",
+                "background": "#131313",
+                "tertiary-fixed": "#ffe179",
+                "secondary": "#f5fff3",
+                "primary-container": "#00f0ff",
+                "on-secondary": "#00391d",
+                "primary-fixed-dim": "#00dbe9",
+                "on-secondary-container": "#00723f",
+                "tertiary-fixed-dim": "#eac324",
+                "inverse-on-surface": "#313030",
+                "outline": "#849495",
+                "surface-container-low": "#1c1b1b",
+                "outline-variant": "#3b494b",
+                "on-primary-fixed-variant": "#004f54",
+                "on-secondary-fixed": "#00210e",
+                "on-secondary-fixed-variant": "#00522c",
+                "primary-fixed": "#7df4ff",
+                "secondary-fixed-dim": "#00e383",
+                "surface-variant": "#353534",
+                "surface-dim": "#131313",
+                "surface-container": "#201f1f",
+                "on-tertiary-fixed-variant": "#554500",
+                "on-tertiary-fixed": "#231b00"
+            },
+            "borderRadius": {
+                "DEFAULT": "0px",
+                "lg": "0px",
+                "xl": "0px",
+                "2xl": "0px",
+                "3xl": "0px",
+                "full": "0px"
+            },
+            "fontFamily": {
+                "sans": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                "mono": ["JetBrains Mono", "monospace"]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.05) 50%,
+                rgba(0,0,0,0.05)
+            );
+            background-size: 100% 4px;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .geometric-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transition: transform 0.1s ease-out;
+        }
+
+        canvas#grid-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .obsidian-card {
+            background: #1c1b1b;
+            border: 1px solid #353534;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateZ(0); /* Hardware acceleration */
+        }
+
+        .obsidian-card:hover {
+            border-color: #00f0ff;
+            background: #201f1f;
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 10px 30px -10px rgba(0, 240, 255, 0.1);
+        }
+
+        .button-geometric {
+            background: #00f0ff;
+            color: #002022;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            border: none;
+            position: relative;
+            overflow: hidden;
+            transform: translateZ(0);
+        }
+
+        .button-geometric::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .button-geometric:hover {
+            background: #ffffff;
+            color: #131313;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .button-geometric:hover::before {
+            left: 100%;
+        }
+
+        .button-outline {
+            border: 1px solid #353534;
+            color: #e5e2e1;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            transform: translateZ(0);
+        }
+
+        .button-outline:hover {
+            border-color: #00f0ff;
+            color: #00f0ff;
+            background: rgba(0, 240, 255, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #131313; }
+        ::-webkit-scrollbar-thumb { background: #353534; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+
+        input, select, textarea {
+            border-radius: 0 !important;
+        }
+
+        /* Scroll Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            will-change: opacity, transform;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typography Polish */
+        h1, h2, h3, h4, .tracking-tighter {
+            font-feature-settings: "kern" 1;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: #00f0ff;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="antialiased">
+<div class="scanlines"></div>
+<canvas id="grid-canvas"></canvas>
+<div class="geometric-grid" id="grid-overlay"></div>
+<!-- Header -->
+<header class="fixed top-0 left-0 right-0 z-[100] bg-surface/90 backdrop-blur-md border-b border-surface-container-highest transition-all duration-300" id="header">
+<div class="max-w-[1440px] mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
+<a class="flex items-center gap-4 group" href="#">
+<div class="w-8 h-8 bg-primary-container flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:shadow-[0_0_10px_rgba(0,240,255,0.5)]">
+<span class="text-on-primary-container font-bold text-lg">E</span>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-bold tracking-[0.3em] uppercase text-white">ЭВОЛЕНТА</span>
+<span class="text-[8px] font-semibold tracking-[0.4em] uppercase text-on-surface-variant">АКАДЕМИЯ</span>
+</div>
+</a>
+<nav class="hidden md:flex items-center gap-10">
+<a class="nav-link text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary-container transition-colors" href="#about">О нас</a>
+<a class="nav-link text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary-container transition-colors" href="#skills">Компетенции</a>
+<a class="nav-link text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary-container transition-colors" href="#courses">Направления</a>
+<a class="px-5 py-2 bg-primary-container text-on-primary-container text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all hover:scale-105 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]" href="#register-section">Подать заявку</a>
+</nav>
+<a class="hidden xl:flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary-container transition-colors group" href="https://evolenta.ru/" target="_blank">
+            EVOLENTA.RU
+            <span class="material-symbols-outlined text-[14px] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">north_east</span>
+</a>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative pt-40 pb-24 border-b border-surface-container-highest reveal" id="about">
+<div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+<div class="flex flex-col items-start max-w-4xl">
+<div class="mb-6 flex items-center gap-3">
+<div class="h-px w-12 bg-primary-container"></div>
+<span class="text-[10px] font-bold uppercase tracking-[0.3em] text-primary-container">Премиальное ИТ-Образование</span>
+</div>
+<h1 class="text-7xl md:text-9xl font-bold text-white mb-10 tracking-tighter leading-none">
+                    ЭвоАкадемия
+                </h1>
+<p class="text-lg md:text-xl text-on-surface-variant font-light leading-relaxed mb-12 max-w-2xl border-l-2 border-primary-container pl-8">
+                    Дистанционные образовательные курсы от лидера цифровой трансформации компании «Эволента». Технологии будущего в прикладном формате.
+                </p>
+<div class="flex flex-col sm:flex-row items-center gap-4 mb-20 w-full sm:w-auto">
+<a class="button-geometric px-12 py-5 text-[11px] w-full sm:w-auto text-center" href="#courses">
+                        Выбрать факультет
+                    </a>
+<a class="button-outline px-12 py-5 text-[11px] w-full sm:w-auto text-center" href="#skills">
+                        Программа
+                    </a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-0 w-full border border-surface-container-highest">
+<div class="p-10 border-r border-surface-container-highest hover:bg-surface-container-low transition-colors duration-300 group">
+<span class="text-primary-container font-mono text-xl mb-4 block group-hover:scale-110 transition-transform origin-left">01 / ЛИЦЕНЗИЯ</span>
+<h3 class="text-xs font-bold uppercase tracking-widest text-white mb-3">Лицензия</h3>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Государственная аккредитация и официальные дипломы установленного образца.</p>
+</div>
+<div class="p-10 border-r border-surface-container-highest hover:bg-surface-container-low transition-colors duration-300 group">
+<span class="text-primary-container font-mono text-xl mb-4 block group-hover:scale-110 transition-transform origin-left">20+ / МОДУЛЕЙ</span>
+<h3 class="text-xs font-bold uppercase tracking-widest text-white mb-3">Модулей</h3>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Глубокие кастомизированные треки под каждую востребованную специальность.</p>
+</div>
+<div class="p-10 hover:bg-surface-container-low transition-colors duration-300 group">
+<span class="text-primary-container font-mono text-xl mb-4 block group-hover:scale-110 transition-transform origin-left">100% / ПРАКТИКА</span>
+<h3 class="text-xs font-bold uppercase tracking-widest text-white mb-3">Практика</h3>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Реальные задачи и работа над проектами для государственного сектора.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Skills Section -->
+<section class="py-32 bg-surface-container-lowest reveal" id="skills">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col md:flex-row items-start justify-between mb-24 gap-8">
+<div class="max-w-2xl">
+<p class="text-[10px] font-bold uppercase tracking-[0.3em] text-primary-container mb-4">Компетенции</p>
+<h2 class="text-5xl md:text-6xl font-bold text-white tracking-tight uppercase">Чему вы научитесь</h2>
+</div>
+<p class="text-on-surface-variant text-sm max-w-xs font-light leading-relaxed border-t border-primary-container pt-6">
+                    Фокус на прикладных навыках, которые требуются ведущим ИТ-компаниям в текущем технологическом цикле.
+                </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-surface-container-highest border border-surface-container-highest">
+<div class="bg-surface p-12 hover:bg-surface-container-low transition-colors duration-300 group">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center mb-10 group-hover:bg-primary-container transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(0,240,255,0.4)]">
+<span class="material-symbols-outlined text-primary-container text-2xl group-hover:text-black transition-colors">architecture</span>
+</div>
+<h4 class="text-xl font-bold text-white mb-6 uppercase tracking-tight">Архитектура</h4>
+<p class="text-on-surface-variant text-sm leading-relaxed font-light">Проектирование баз данных, выстраивание чистой логики взаимодействия между сервисами через REST API и микросервисы.</p>
+</div>
+<div class="bg-surface p-12 hover:bg-surface-container-low transition-colors duration-300 group">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center mb-10 group-hover:bg-primary-container transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(0,240,255,0.4)]">
+<span class="material-symbols-outlined text-primary-container text-2xl group-hover:text-black transition-colors">terminal</span>
+</div>
+<h4 class="text-xl font-bold text-white mb-6 uppercase tracking-tight">Разработка</h4>
+<p class="text-on-surface-variant text-sm leading-relaxed font-light">Написание поддерживаемого, безопасного кода на современных фреймворках с использованием паттернов проектирования.</p>
+</div>
+<div class="bg-surface p-12 hover:bg-surface-container-low transition-colors duration-300 group">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center mb-10 group-hover:bg-primary-container transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(0,240,255,0.4)]">
+<span class="material-symbols-outlined text-primary-container text-2xl group-hover:text-black transition-colors">analytics</span>
+</div>
+<h4 class="text-xl font-bold text-white mb-6 uppercase tracking-tight">Анализ</h4>
+<p class="text-on-surface-variant text-sm leading-relaxed font-light">Комплексный аудит продуктов, составление ТЗ высокой точности и автоматизация рутинных процессов проверки качества.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Courses Section -->
+<section class="py-32 reveal" id="courses">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="mb-24">
+<p class="text-[10px] font-bold uppercase tracking-[0.3em] text-primary-container mb-4">Программы</p>
+<h2 class="text-5xl md:text-7xl font-bold text-white tracking-tighter uppercase">Факультеты</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- QA -->
+<div class="obsidian-card p-12 flex flex-col h-full">
+<div class="flex justify-between items-start mb-12">
+<div class="px-3 py-1 bg-surface-container-highest text-[9px] font-bold uppercase tracking-widest text-on-surface-variant">Инженерия QA</div>
+<span class="font-mono text-xs text-primary-container">03 МЕСЯЦА</span>
+</div>
+<h3 class="text-3xl font-bold text-white mb-6 uppercase">Инженер по тестированию ПО</h3>
+<p class="text-on-surface-variant text-base leading-relaxed font-light mb-12 flex-grow">Комплексный аудит качества цифровых систем. Проектирование тест-кейсов, интеграционное тестирование API, основы автоматизации.</p>
+<button class="button-outline w-full py-5 text-[11px]" onclick="selectCourse('Инженер по тестированию ПО (QA Engineer)')">Записаться на курс</button>
+</div>
+<!-- Frontend -->
+<div class="obsidian-card p-12 flex flex-col h-full">
+<div class="flex justify-between items-start mb-12">
+<div class="px-3 py-1 bg-surface-container-highest text-[9px] font-bold uppercase tracking-widest text-on-surface-variant">Frontend-разработка</div>
+<span class="font-mono text-xs text-primary-container">04 МЕСЯЦА</span>
+</div>
+<h3 class="text-3xl font-bold text-white mb-6 uppercase">Frontend-разработчик</h3>
+<p class="text-on-surface-variant text-base leading-relaxed font-light mb-12 flex-grow">Разработка интерактивных интерфейсов корпоративного класса. Погружение в современные стандарты экосистемы React и Next.js.</p>
+<button class="button-outline w-full py-5 text-[11px]" onclick="selectCourse('Frontend-разработчик (React / Next.js)')">Записаться на курс</button>
+</div>
+<!-- Backend -->
+<div class="obsidian-card p-12 flex flex-col h-full">
+<div class="flex justify-between items-start mb-12">
+<div class="px-3 py-1 bg-surface-container-highest text-[9px] font-bold uppercase tracking-widest text-on-surface-variant">Backend-разработка</div>
+<span class="font-mono text-xs text-primary-container">05 МЕСЯЦЕВ</span>
+</div>
+<h3 class="text-3xl font-bold text-white mb-6 uppercase">Backend-разработчик</h3>
+<p class="text-on-surface-variant text-base leading-relaxed font-light mb-12 flex-grow">Проектирование архитектуры серверной части, баз данных и логики. Изучение Python, FastAPI, асинхронности и сетевых протоколов.</p>
+<button class="button-outline w-full py-5 text-[11px]" onclick="selectCourse('Backend-разработчик (Python / FastAPI)')">Записаться на курс</button>
+</div>
+<!-- Analysis -->
+<div class="obsidian-card p-12 flex flex-col h-full">
+<div class="flex justify-between items-start mb-12">
+<div class="px-3 py-1 bg-surface-container-highest text-[9px] font-bold uppercase tracking-widest text-on-surface-variant">Системный Анализ</div>
+<span class="font-mono text-xs text-primary-container">03 МЕСЯЦА</span>
+</div>
+<h3 class="text-3xl font-bold text-white mb-6 uppercase">Системный аналитик</h3>
+<p class="text-on-surface-variant text-base leading-relaxed font-light mb-12 flex-grow">Сбор и анализ требований к ПО. Разработка ТЗ, проектирование интеграций и бизнес-процессов по моделям BPMN / UML.</p>
+<button class="button-outline w-full py-5 text-[11px]" onclick="selectCourse('Системный аналитик')">Записаться на курс</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Form Section -->
+<section class="py-32 border-t border-surface-container-highest reveal" id="register-section">
+<div class="max-w-4xl mx-auto px-6 lg:px-12">
+<div class="text-left mb-16">
+<p class="text-[10px] font-bold uppercase tracking-[0.3em] text-primary-container mb-4">Регистрация</p>
+<h2 class="text-5xl md:text-6xl font-bold text-white uppercase tracking-tighter">Анкета кандидата</h2>
+</div>
+<form class="bg-surface p-10 md:p-16 border border-surface-container-highest space-y-10 group focus-within:border-primary-container/50 transition-colors duration-500" id="appForm">
+<div class="space-y-4">
+<label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-focus-within:text-primary-container transition-colors">01. ФИО Кандидата *</label>
+<input class="w-full bg-surface-container-low border border-surface-container-highest rounded-none px-6 py-5 text-white placeholder-on-surface-variant/30 focus:ring-0 focus:border-primary-container transition-all outline-none" id="fullName" placeholder="Иванов Иван Иванович" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="space-y-4">
+<label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-focus-within:text-primary-container transition-colors">02. Телефон *</label>
+<input class="w-full bg-surface-container-low border border-surface-container-highest rounded-none px-6 py-5 text-white placeholder-on-surface-variant/30 focus:ring-0 focus:border-primary-container transition-all outline-none" id="phone" maxlength="18" placeholder="+7 (___) ___-__-__" required="" type="tel"/>
+</div>
+<div class="space-y-4">
+<label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-focus-within:text-primary-container transition-colors">03. Email адрес</label>
+<input class="w-full bg-surface-container-low border border-surface-container-highest rounded-none px-6 py-5 text-white placeholder-on-surface-variant/30 focus:ring-0 focus:border-primary-container transition-all outline-none" id="email" placeholder="example@evolenta.ru" type="email"/>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="space-y-4">
+<label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-focus-within:text-primary-container transition-colors">04. Образование *</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low border border-surface-container-highest rounded-none px-6 py-5 text-white focus:ring-0 focus:border-primary-container transition-all outline-none appearance-none cursor-pointer" id="education" required="">
+<option class="bg-surface" value="Среднее">Среднее общее</option>
+<option class="bg-surface" value="Среднее профессиональное">Среднее профессиональное</option>
+<option class="bg-surface" value="Высшее">Высшее</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-primary-container">expand_more</span>
+</div>
+</div>
+<div class="space-y-4">
+<label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-focus-within:text-primary-container transition-colors">05. Формат *</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low border border-surface-container-highest rounded-none px-6 py-5 text-white focus:ring-0 focus:border-primary-container transition-all outline-none appearance-none cursor-pointer" id="type" required="">
+<option class="bg-surface" value="обучение">Прохождение обучения</option>
+<option class="bg-surface" value="практика">Производственная практика</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-primary-container">expand_more</span>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-focus-within:text-primary-container transition-colors">06. Направление *</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low border border-surface-container-highest rounded-none px-6 py-5 text-white focus:ring-0 focus:border-primary-container transition-all outline-none appearance-none cursor-pointer" id="course" required="">
+<option class="bg-surface" value="Инженер по тестированию ПО (QA Engineer)">Инженер по тестированию ПО</option>
+<option class="bg-surface" value="Frontend-разработчик (React / Next.js)">Frontend-разработка</option>
+<option class="bg-surface" value="Backend-разработчик (Python / FastAPI)">Backend-разработка</option>
+<option class="bg-surface" value="Системный аналитик">Системный аналитик</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-primary-container">expand_more</span>
+</div>
+</div>
+<button class="button-geometric w-full py-6 text-[12px] mt-6" type="submit">
+                    Отправить данные
+                </button>
+</form>
+<div class="hidden mt-10 text-center text-[10px] font-bold uppercase tracking-widest p-6 border" id="status"></div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-surface-container-highest pt-24 pb-12 reveal">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-24">
+<div>
+<a class="flex flex-col mb-8" href="#">
+<span class="text-base font-bold tracking-[0.3em] uppercase text-white">ЭВОЛЕНТА</span>
+<span class="text-[10px] font-semibold tracking-[0.4em] uppercase text-on-surface-variant mt-1">АКАДЕМИЯ</span>
+</a>
+<p class="text-xs text-on-surface-variant leading-relaxed font-light">
+                    Профессиональное образование от практиков индустрии. Формируем новое поколение ИТ-специалистов.
+                </p>
+</div>
+<div>
+<h4 class="text-[10px] font-bold uppercase tracking-widest text-white mb-8 border-b border-primary-container pb-2 inline-block">Навигация</h4>
+<ul class="space-y-4">
+<li><a class="text-xs text-on-surface-variant hover:text-primary-container transition-colors" href="#about">Об академии</a></li>
+<li><a class="text-xs text-on-surface-variant hover:text-primary-container transition-colors" href="#skills">Компетенции</a></li>
+<li><a class="text-xs text-on-surface-variant hover:text-primary-container transition-colors" href="#courses">Направления</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-[10px] font-bold uppercase tracking-widest text-white mb-8 border-b border-primary-container pb-2 inline-block">Сообщество</h4>
+<ul class="space-y-4">
+<li><a class="text-xs text-on-surface-variant hover:text-primary-container transition-colors" href="https://t.me/evolenta_it" target="_blank">Telegram</a></li>
+<li><a class="text-xs text-on-surface-variant hover:text-primary-container transition-colors" href="https://vk.com/evolenta" target="_blank">ВКонтакте</a></li>
+<li><a class="text-xs text-on-surface-variant hover:text-primary-container transition-colors" href="#">Карьера</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-[10px] font-bold uppercase tracking-widest text-white mb-8 border-b border-primary-container pb-2 inline-block">Контакты</h4>
+<ul class="space-y-4">
+<li class="text-xs text-on-surface-variant leading-relaxed">Саранск, Большевистская, 11</li>
+<li><a class="text-xs text-on-surface-variant hover:text-white transition-colors" href="mailto:academy@evolenta.ru">academy@evolenta.ru</a></li>
+<li><a class="text-sm font-bold text-white hover:text-primary-container transition-colors" href="tel:+78342312100">+7 (8342) 31-21-00</a></li>
+</ul>
+</div>
+</div>
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pt-10 border-t border-surface-container-highest">
+<div class="text-[9px] text-on-surface-variant font-medium tracking-widest uppercase leading-loose">
+                © 2026 ИТ-Школа «ЭвоАкадемия» / ГК Эволента<br/>
+                Лицензия № Л035-01227-13/00624958.
+                <a class="underline ml-2 hover:text-primary-container transition-colors" href="#">Политика конфиденциальности</a>
+</div>
+<div class="relative w-full max-w-xs">
+<input class="w-full bg-surface-container-low border border-surface-container-highest rounded-none py-3 px-6 text-[10px] text-white placeholder-on-surface-variant/30 focus:outline-none focus:border-primary-container transition-colors" placeholder="ПОИСК..." type="text"/>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/50 text-sm pointer-events-none">search</span>
+</div>
+</div>
+</div>
+</footer>
+<script>
+    // Parallax Grid Effect
+    document.addEventListener('mousemove', (e) => {
+        const grid = document.getElementById('grid-overlay');
+        const x = (e.clientX / window.innerWidth - 0.5) * 20;
+        const y = (e.clientY / window.innerHeight - 0.5) * 20;
+        grid.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    // Canvas Particle System
+    const canvas = document.getElementById('grid-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    let mouse = { x: null, y: null, radius: 150 };
+
+    function initCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        particles = [];
+        const numParticles = (width * height) / 15000;
+
+        for(let i = 0; i < numParticles; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 1.5 + 0.5
+            });
+        }
+    }
+
+    function animateParticles() {
+        requestAnimationFrame(animateParticles);
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.5)';
+        ctx.beginPath();
+
+        for(let i = 0; i < particles.length; i++) {
+            let p = particles[i];
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if(p.x < 0 || p.x > width) p.vx = -p.vx;
+            if(p.y < 0 || p.y > height) p.vy = -p.vy;
+
+            // Mouse interaction
+            if(mouse.x != null) {
+                let dx = mouse.x - p.x;
+                let dy = mouse.y - p.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                if(distance < mouse.radius) {
+                    let force = (mouse.radius - distance) / mouse.radius;
+                    p.x -= (dx/distance) * force * 2;
+                    p.y -= (dy/distance) * force * 2;
+                }
+            }
+
+            ctx.moveTo(p.x, p.y);
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        // Draw lines between close particles
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.05)';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        for(let i = 0; i < particles.length; i++) {
+            for(let j = i + 1; j < particles.length; j++) {
+                let dx = particles[i].x - particles[j].x;
+                let dy = particles[i].y - particles[j].y;
+                if(dx*dx + dy*dy < 10000) {
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                }
+            }
+        }
+        ctx.stroke();
+    }
+
+    window.addEventListener('resize', initCanvas);
+    document.addEventListener('mousemove', (e) => {
+        mouse.x = e.x;
+        mouse.y = e.y;
+    });
+    document.addEventListener('mouseout', () => {
+        mouse.x = null;
+        mouse.y = null;
+    });
+
+    initCanvas();
+    animateParticles();
+
+    // Scroll Revelations
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Form Logic
+    const phoneInput = document.getElementById('phone');
+
+    phoneInput.addEventListener('input', function (e) {
+        let x = e.target.value.replace(/\D/g, '').match(/(\d{0,1})(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
+        if (!x[1]) { e.target.value = '+7'; return; }
+        e.target.value = '+7' + (x[2] ? ' (' + x[2] : '') + (x[3] ? ') ' + x[3] : '') + (x[4] ? '-' + x[4] : '') + (x[5] ? '-' + x[5] : '');
+    });
+
+    phoneInput.addEventListener('keydown', function(e) { if (e.key === 'Backspace' && phoneInput.value.length <= 3) { e.preventDefault(); } });
+    phoneInput.addEventListener('focus', function() { if(this.value === '') this.value = '+7 '; });
+
+    function selectCourse(courseValue) {
+        document.getElementById('course').value = courseValue;
+        document.getElementById('register-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('appForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (phoneInput.value.length < 18) {
+            alert('Пожалуйста, введите номер телефона полностью.');
+            phoneInput.focus();
+            return;
+        }
+
+        const statusDiv = document.getElementById('status');
+        statusDiv.classList.remove('hidden');
+        statusDiv.className = "mt-10 text-center text-[10px] p-6 bg-surface-container-low border border-surface-container-highest text-white w-full font-bold uppercase tracking-widest";
+        statusDiv.innerText = 'ОБРАБОТКА ДАННЫХ...';
+
+        const formData = {
+            fullName: document.getElementById('fullName').value,
+            phone: phoneInput.value,
+            email: document.getElementById('email').value,
+            education: document.getElementById('education').value,
+            type: document.getElementById('type').value,
+            course: document.getElementById('course').value
+        };
+
+        try {
+            const response = await fetch('/api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                statusDiv.className = "mt-10 text-center text-[10px] p-6 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 w-full font-bold uppercase tracking-widest";
+                statusDiv.innerText = 'ЗАЯВКА УСПЕШНО ОТПРАВЛЕНА';
+                document.getElementById('appForm').reset();
+            } else {
+                statusDiv.className = "mt-10 text-center text-[10px] p-6 bg-rose-500/10 border border-rose-500/30 text-rose-400 w-full font-bold uppercase tracking-widest";
+                statusDiv.innerText = result.detail || 'ОШИБКА ВАЛИДАЦИИ';
+            }
+        } catch (error) {
+            statusDiv.className = "mt-10 text-center text-[10px] p-6 bg-rose-500/10 border border-rose-500/30 text-rose-400 w-full font-bold uppercase tracking-widest";
+            statusDiv.innerText = 'ОШИБКА ПОДКЛЮЧЕНИЯ К СЕРВЕРУ';
+        }
+    });
+</script>
+</body></html>
